@@ -1,0 +1,24 @@
+@startuml
+title Activity 08 — View Tasks in a List
+|User|
+:Enter list ID;
+|ConsoleApp|
+:Read list ID;
+|TodoService|
+:Require authenticated user;
+:Find list and verify ownership;
+if (List owned by current user?) then (yes)
+  :Fetch tasks by list ID;
+  if (Task list empty?) then (yes)
+    |ConsoleApp|
+    :Display empty-list message;
+  else (no)
+    |ConsoleApp|
+    :Display ID, title, priority, due date and status;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

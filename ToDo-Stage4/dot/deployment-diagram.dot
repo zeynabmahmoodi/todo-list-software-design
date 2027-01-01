@@ -1,0 +1,16 @@
+digraph G {
+graph [label="Deployment Diagram — single-machine console deployment", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+user [label="User / Operator", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+terminal [label="Terminal\nstdin / stdout", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+jvm [label="Java 17 Runtime\nJVM process", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+main [label="todo.Main\ncompiled application classes", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+mem [label="Process memory\nInMemoryDatabase", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+maps [label="LinkedHashMap<User>\nLinkedHashMap<TodoList>\nLinkedHashMap<Task>", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+user -> terminal [label="interacts"];
+terminal -> jvm [label="console input / output"];
+jvm -> main [label="executes"];
+main -> mem [label="in-process object access"];
+mem -> maps [label="holds state"];
+}

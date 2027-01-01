@@ -1,0 +1,18 @@
+@startuml
+title Activity 03 — Logout
+|User|
+:Select Logout;
+|ConsoleApp|
+:Call AuthService.logout();
+|AuthService|
+if (Authenticated session exists?) then (yes)
+  :Clear currentUserId;
+  |ConsoleApp|
+  :Display logout confirmation;
+else (no)
+  :Raise not-authenticated RuleViolation;
+  |ConsoleApp|
+  :Display error;
+endif
+stop
+@enduml

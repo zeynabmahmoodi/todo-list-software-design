@@ -1,0 +1,15 @@
+digraph G {
+graph [label="Object Diagram — illustrative valid snapshot (not seeded at startup)", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=LR, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+u1 [label="user1 : User\nid = 1\nusername = \"userA\"\npasswordHash = \"pbkdf2...\"", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+l1 [label="list1 : TodoList\nid = 101\nownerId = 1\nname = \"University\"", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+t1 [label="task1 : Task\nid = 1001\nlistId = 101\ntitle = \"Review UML\"\npriority = HIGH\ndueDate = 2027-01-05\nstatus = PENDING", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+t2 [label="task2 : Task\nid = 1002\nlistId = 101\ntitle = \"Read SOLID\"\npriority = MEDIUM\ndueDate = null\nstatus = COMPLETED", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+u2 [label="user2 : User\nid = 2\nusername = \"ali\"\npasswordHash = \"pbkdf2...\"", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+l2 [label="list2 : TodoList\nid = 102\nownerId = 2\nname = \"Personal\"", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+u1 -> l1 [label="owns"];
+l1 -> t1 [label="contains"];
+l1 -> t2 [label="contains"];
+u2 -> l2 [label="owns"];
+}

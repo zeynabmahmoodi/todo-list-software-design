@@ -1,0 +1,31 @@
+@startuml
+title To Do List — Component Diagram
+skinparam componentStyle rectangle
+actor "User" as User
+component "Console UI\n(todo.cli)" as CLI
+component "AuthService\n(todo.service)" as Auth
+component "TodoService\n(todo.service)" as Todo
+component "Domain Model\n(todo.model)" as Model
+component "Repository Contracts\n(todo.repository)" as Contracts
+component "PasswordHasher\n(todo.security)" as HashPort
+component "PBKDF2 Hasher\nPbkdf2PasswordHasher" as HashImpl
+component "In-Memory Repository Adapters\n(todo.store)" as Adapters
+database "InMemoryDatabase\n(Map / List state)" as DB
+User --> CLI
+CLI --> Auth : register / login / logout
+CLI --> Todo : list & task use cases
+Auth --> Contracts : UserRepository\nCurrentUserProvider
+Auth --> HashPort
+Todo --> Contracts : TodoListRepository\nTaskRepository
+Auth --> Model
+Todo --> Model
+Adapters ..|> Contracts : implements
+HashImpl ..|> HashPort : implements
+Adapters --> DB : read / write
+Adapters --> Model
+HashImpl --> HashPort
+note bottom of DB
+  No external database or server.
+  State is held in the JVM process.
+end note
+@enduml

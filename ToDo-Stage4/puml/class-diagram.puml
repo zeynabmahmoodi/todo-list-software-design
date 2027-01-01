@@ -1,0 +1,210 @@
+@startuml
+title To Do List — Class Diagram (Stage 3 final code)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "todo.model" {
+  class User <<record>> {
+    +long id
+    +String username
+    +String passwordHash
+  }
+  class TodoList <<record>> {
+    +long id
+    +long ownerId
+    +String name
+  }
+  class Task <<record>> {
+    +long id
+    +long listId
+    +String title
+    +Priority priority
+    +LocalDate dueDate
+    +TaskStatus status
+    +Task withDetails(String, Priority, LocalDate)
+    +Task withStatus(TaskStatus)
+  }
+  class ListSummary <<record>> {
+    +long id
+    +String name
+    +long remainingTasks
+  }
+  class OverdueTask <<record>> {
+    +Task task
+    +String listName
+  }
+  enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    +String persianLabel()
+  }
+  enum TaskStatus {
+    PENDING
+    COMPLETED
+    +String persianLabel()
+  }
+}
+
+package "todo.service" {
+  class AuthService {
+    -UserRepository users
+    -PasswordHasher passwordHasher
+    -Long currentUserId
+    +AuthService(UserRepository, PasswordHasher)
+    +User register(String, String)
+    +void login(String, String)
+    +void logout()
+    +boolean isLoggedIn()
+    +long requireUserId()
+  }
+  class TodoService {
+    -TodoListRepository lists
+    -TaskRepository tasks
+    -CurrentUserProvider currentUser
+    -Clock clock
+    +TodoService(TodoListRepository, TaskRepository, CurrentUserProvider, Clock)
+    +TodoList createList(String)
+    +List<ListSummary> listSummaries()
+    +void deleteList(long)
+    +Task addTask(long, String, Priority, LocalDate)
+    +List<Task> tasksInList(long)
+    +Task editTask(long, String, Priority, LocalDate)
+    +Task changeStatus(long, TaskStatus)
+    +boolean deleteTask(long, boolean)
+    +List<OverdueTask> overdueTasks()
+  }
+  class RuleViolation
+}
+
+package "todo.repository" {
+  interface UserRepository {
+    +Optional<User> findByUsername(String)
+    +Optional<User> findById(long)
+    +User saveNew(String, String)
+  }
+  interface TodoListRepository {
+    +TodoList saveNew(long, String)
+    +Optional<TodoList> findById(long)
+    +List<TodoList> findAllByOwnerId(long)
+    +boolean existsByOwnerIdAndName(long, String)
+    +void deleteById(long)
+  }
+  interface TaskRepository {
+    +Task saveNew(long, String, Priority, LocalDate, TaskStatus)
+    +Optional<Task> findById(long)
+    +List<Task> findAllByListId(long)
+    +List<Task> findAll()
+    +void update(Task)
+    +void deleteById(long)
+  }
+  interface CurrentUserProvider {
+    +long requireUserId()
+  }
+  class DataAccessException
+  class DuplicateUsernameException
+}
+
+package "todo.security" {
+  interface PasswordHasher {
+    +String hash(String)
+    +boolean matches(String, String)
+  }
+  class Pbkdf2PasswordHasher {
+    -SecureRandom random
+    +String hash(String)
+    +boolean matches(String, String)
+  }
+}
+
+package "todo.store" {
+  class InMemoryDatabase <<package-private>> {
+    ~Map<Long, User> users
+    ~Map<Long, TodoList> lists
+    ~Map<Long, Task> tasks
+    ~long nextUserId
+    ~long nextListId
+    ~long nextTaskId
+  }
+  class InMemoryUserRepository {
+    -InMemoryDatabase database
+    +Optional<User> findByUsername(String)
+    +Optional<User> findById(long)
+    +User saveNew(String, String)
+  }
+  class InMemoryTodoListRepository {
+    -InMemoryDatabase database
+    +TodoList saveNew(long, String)
+    +Optional<TodoList> findById(long)
+    +List<TodoList> findAllByOwnerId(long)
+    +boolean existsByOwnerIdAndName(long, String)
+    +void deleteById(long)
+  }
+  class InMemoryTaskRepository {
+    -InMemoryDatabase database
+    +Task saveNew(long, String, Priority, LocalDate, TaskStatus)
+    +Optional<Task> findById(long)
+    +List<Task> findAllByListId(long)
+    +List<Task> findAll()
+    +void update(Task)
+    +void deleteById(long)
+  }
+  class InMemoryRepositories <<record>> {
+    +UserRepository users
+    +TodoListRepository lists
+    +TaskRepository tasks
+    +InMemoryRepositories create()
+  }
+}
+
+package "todo.cli" {
+  class ConsoleApp {
+    -AuthService auth
+    -TodoService todos
+    -BufferedReader input
+    -PrintStream out
+    +ConsoleApp(AuthService, TodoService, InputStream, PrintStream)
+    +void run()
+  }
+}
+class Main {
+  +static void main(String[])
+}
+
+User "1" <-- "0..*" TodoList : ownerId
+TodoList "1" <-- "0..*" Task : listId
+Task --> Priority
+Task --> TaskStatus
+OverdueTask --> Task
+AuthService ..|> CurrentUserProvider
+Pbkdf2PasswordHasher ..|> PasswordHasher
+InMemoryUserRepository ..|> UserRepository
+InMemoryTodoListRepository ..|> TodoListRepository
+InMemoryTaskRepository ..|> TaskRepository
+RuleViolation --|> RuntimeException
+DataAccessException --|> RuntimeException
+DuplicateUsernameException --|> RuntimeException
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+TodoService --> TodoListRepository
+TodoService --> TaskRepository
+TodoService --> CurrentUserProvider
+TodoService ..> ListSummary
+TodoService ..> OverdueTask
+ConsoleApp --> AuthService
+ConsoleApp --> TodoService
+ConsoleApp ..> DataAccessException
+InMemoryUserRepository --> InMemoryDatabase
+InMemoryTodoListRepository --> InMemoryDatabase
+InMemoryTaskRepository --> InMemoryDatabase
+InMemoryRepositories o-- UserRepository
+InMemoryRepositories o-- TodoListRepository
+InMemoryRepositories o-- TaskRepository
+InMemoryRepositories ..> InMemoryDatabase : creates shared state
+Main ..> InMemoryRepositories
+Main ..> AuthService
+Main ..> TodoService
+Main ..> ConsoleApp
+Main ..> Pbkdf2PasswordHasher
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+title Activity 10 — Change Task Status
+|User|
+:Enter task ID and requested status;
+|ConsoleApp|
+:Parse requested status;
+|TodoService|
+:Require authenticated user;
+:Find task and verify ownership;
+if (Task belongs to current user?) then (yes)
+  if (Requested status is valid?) then (yes)
+    if (Requested status differs from current status?) then (yes)
+      :Update task through TaskRepository;
+      |ConsoleApp|
+      :Display status-change success;
+    else (no)
+      |ConsoleApp|
+      :Reject unchanged status;
+    endif
+  else (no)
+    |ConsoleApp|
+    :Display invalid-status error;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

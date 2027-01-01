@@ -1,0 +1,17 @@
+digraph G {
+graph [label="Class Diagram — domain entities, value types and associations", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+User [label="User\n----------------\nid: long\nusername: String\npasswordHash: String", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TodoList [label="TodoList\n----------------\nid: long\nownerId: long\nname: String", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+Task [label="Task\n----------------\nid: long\nlistId: long\ntitle: String\npriority: Priority\ndueDate: LocalDate?\nstatus: TaskStatus\n----------------\nwithDetails(...)\nwithStatus(...)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+Priority [label="<<enumeration>> Priority\nLOW\nMEDIUM\nHIGH", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TaskStatus [label="<<enumeration>> TaskStatus\nPENDING\nCOMPLETED", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+ListSummary [label="ListSummary\n----------------\nid: long\nname: String\nremainingTasks: long", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+OverdueTask [label="OverdueTask\n----------------\ntask: Task\nlistName: String", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+User -> TodoList [label="1 owns 0..*"];
+TodoList -> Task [label="1 contains 0..*"];
+Task -> Priority [label="priority"];
+Task -> TaskStatus [label="status"];
+OverdueTask -> Task [label="wraps"];
+}

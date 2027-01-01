@@ -1,0 +1,29 @@
+digraph G {
+graph [label="Class Diagram — application layer and dependency abstractions", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+Main [label="Main\n+ main(args): void", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+ConsoleApp [label="ConsoleApp\n- auth: AuthService\n- todos: TodoService\n+ run(): void", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+AuthService [label="AuthService\n- users: UserRepository\n- passwordHasher: PasswordHasher\n- currentUserId: Long\n+ register(...): User\n+ login(...): void\n+ logout(): void\n+ isLoggedIn(): boolean\n+ requireUserId(): long", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TodoService [label="TodoService\n- lists: TodoListRepository\n- tasks: TaskRepository\n- currentUser: CurrentUserProvider\n- clock: Clock\n+ createList(...)\n+ listSummaries()\n+ deleteList(...)\n+ addTask(...)\n+ tasksInList(...)\n+ editTask(...)\n+ changeStatus(...)\n+ deleteTask(...)\n+ overdueTasks()", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+UserRepository [label="<<interface>> UserRepository\n+ findByUsername(...)\n+ findById(...)\n+ saveNew(...)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TodoListRepository [label="<<interface>> TodoListRepository\n+ saveNew(...)\n+ findById(...)\n+ findAllByOwnerId(...)\n+ existsByOwnerIdAndName(...)\n+ deleteById(...)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TaskRepository [label="<<interface>> TaskRepository\n+ saveNew(...)\n+ findById(...)\n+ findAllByListId(...)\n+ findAll()\n+ update(...)\n+ deleteById(...)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+CurrentUserProvider [label="<<interface>> CurrentUserProvider\n+ requireUserId(): long", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+PasswordHasher [label="<<interface>> PasswordHasher\n+ hash(...): String\n+ matches(...): boolean", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+Pbkdf2PasswordHasher [label="Pbkdf2PasswordHasher\n+ hash(...): String\n+ matches(...): boolean", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+Clock [label="<<external Java type>>\njava.time.Clock", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+Main -> ConsoleApp [label="creates / starts"];
+Main -> AuthService [label="wires"];
+Main -> TodoService [label="wires"];
+Main -> Pbkdf2PasswordHasher [label="creates / injects"];
+ConsoleApp -> AuthService [label="uses"];
+ConsoleApp -> TodoService [label="uses"];
+AuthService -> UserRepository [label="depends on"];
+AuthService -> PasswordHasher [label="depends on"];
+AuthService -> CurrentUserProvider [label="implements"];
+TodoService -> TodoListRepository [label="depends on"];
+TodoService -> TaskRepository [label="depends on"];
+TodoService -> CurrentUserProvider [label="depends on"];
+TodoService -> Clock [label="depends on"];
+}

@@ -1,0 +1,23 @@
+digraph G {
+graph [label="Class Diagram — repository contracts and in-memory adapters", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+UserRepository [label="<<interface>> UserRepository\nfindByUsername / findById / saveNew", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TodoListRepository [label="<<interface>> TodoListRepository\nsaveNew / findById / findAllByOwnerId\nexistsByOwnerIdAndName / deleteById", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+TaskRepository [label="<<interface>> TaskRepository\nsaveNew / findById / findAllByListId\nfindAll / update / deleteById", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryUserRepository [label="InMemoryUserRepository\nimplements UserRepository", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryTodoListRepository [label="InMemoryTodoListRepository\nimplements TodoListRepository", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryTaskRepository [label="InMemoryTaskRepository\nimplements TaskRepository", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryDatabase [label="InMemoryDatabase\nusers: Map<Long, User>\nlists: Map<Long, TodoList>\ntasks: Map<Long, Task>\nnext IDs", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryRepositories [label="InMemoryRepositories\nusers / lists / tasks\nstatic create()", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+InMemoryUserRepository -> UserRepository [label="implements"];
+InMemoryTodoListRepository -> TodoListRepository [label="implements"];
+InMemoryTaskRepository -> TaskRepository [label="implements"];
+InMemoryUserRepository -> InMemoryDatabase [label="uses shared state"];
+InMemoryTodoListRepository -> InMemoryDatabase [label="uses shared state"];
+InMemoryTaskRepository -> InMemoryDatabase [label="uses shared state"];
+InMemoryRepositories -> InMemoryUserRepository [label="creates"];
+InMemoryRepositories -> InMemoryTodoListRepository [label="creates"];
+InMemoryRepositories -> InMemoryTaskRepository [label="creates"];
+InMemoryRepositories -> InMemoryDatabase [label="creates one shared instance"];
+}

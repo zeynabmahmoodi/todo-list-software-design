@@ -1,0 +1,26 @@
+@startuml
+title Activity 02 — Login
+|User|
+:Enter username and password;
+|ConsoleApp|
+:Read login inputs;
+|AuthService|
+:Trim username;
+:Find user by username;
+if (User found?) then (yes)
+  :Verify password against stored hash;
+  if (Password matches?) then (yes)
+    :Set currentUserId;
+    |ConsoleApp|
+    :Display login success;
+  else (no)
+    :Do not create a session;
+    |ConsoleApp|
+    :Display generic credential error;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display generic credential error;
+endif
+stop
+@enduml
