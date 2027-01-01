@@ -1,13 +1,13 @@
-# مدیریت کارهای روزانه (To Do List)
+# To Do List — Stage 3 Refactoring
 
-نسخه اولیه میان‌ترم عملی درس اصول طراحی نرم‌افزار. این نسخه با Java 17، رابط خط فرمان و ذخیره‌سازی درون‌حافظه‌ای پیاده‌سازی شده است. با پایان اجرای برنامه، داده‌ها از بین می‌روند.
+This version refactors the Stage 2 Java 17 console application to use layered architecture, repository interfaces, constructor injection, and SOLID-oriented responsibilities.
 
-## پیش‌نیاز
+## Requirements
 
-- JDK 17 یا جدیدتر
-- ترمینال (PowerShell، CMD، Linux یا macOS)
+- JDK 17+
+- Optional: Maven 3.8+
 
-## اجرا با اسکریپت
+## Run
 
 Linux / macOS:
 
@@ -21,43 +21,7 @@ Windows PowerShell:
 .\run.ps1
 ```
 
-## کامپایل و اجرا بدون اسکریپت
-
-```bash
-mkdir -p out
-javac -encoding UTF-8 -d out $(find src/main/java -name "*.java")
-java -cp out todo.Main
-```
-
-در PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-$files = Get-ChildItem -Recurse src/main/java -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
-java -cp out todo.Main
-```
-
-## امکانات
-
-1. ثبت‌نام، ورود و خروج
-2. ایجاد، مشاهده و حذف فهرست
-3. افزودن، مشاهده، ویرایش، تغییر وضعیت و حذف کار
-4. مشاهده کارهای عقب‌افتاده با ترتیب مهلت و شناسه
-5. محدودسازی دسترسی هر کاربر به داده‌های خودش
-6. هش رمز عبور با PBKDF2 و Salt تصادفی
-
-## ساختار اولیه
-
-- `model`: مدل‌های دامنه و انواع مقداری
-- `service`: قواعد برنامه و احراز هویت
-- `store`: نگهداری ساده داده‌ها در حافظه
-- `cli`: دریافت ورودی و نمایش خروجی
-- `Main`: ساخت اجزا و راه‌اندازی برنامه
-
-این ساختار نسخه اولیه است. در مرحله بازطراحی، دسترسی مستقیم سرویس‌ها به ساختار داده با Repository Interface جایگزین خواهد شد.
-
-## اجرای آزمون‌های پذیرش
+## Run acceptance tests
 
 Linux / macOS:
 
@@ -71,23 +35,47 @@ Windows PowerShell:
 .\test.ps1
 ```
 
-## ثبت نسخه اولیه در Git
+## Architecture
 
-پس از باز کردن ترمینال در پوشه پروژه، اطلاعات واقعی Git خود را تنظیم و نسخه اولیه را ثبت کنید:
+- `cli`: console input and output only.
+- `service`: application use cases and business rules.
+- `repository`: storage contracts and cross-layer abstractions.
+- `store`: in-memory repository adapters and shared in-memory state.
+- `security`: password-hashing abstraction and PBKDF2 implementation.
+- `model`: domain entities and value types.
 
-```bash
-git init -b main
-git config user.name "YOUR NAME"
-git config user.email "YOUR EMAIL"
-git add .
-git commit -m "init: create initial todo application"
-```
+The services do not depend on `InMemoryDatabase` or any concrete repository class. `Main` is the composition root and injects repository interfaces through constructors.
 
-## نکات دامنه
+## Repository result contract
 
-- نام کاربری و نام فهرست پس از حذف فاصله‌های ابتدا و انتها ذخیره می‌شوند.
-- یکتایی نام کاربری و نام فهرست برای هر کاربر بر مبنای متن Trim‌شده و با حساسیت به بزرگی/کوچکی حروف بررسی می‌شود.
-- عنوان تکراری کار مجاز است.
-- مهلت با قالب میلادی `YYYY-MM-DD` و از امروز به بعد پذیرفته می‌شود.
-- حذف فهرست فقط در صورت نداشتن هیچ کاری مجاز است.
-- در ویرایش، تمام مقادیر جدید پیش از جایگزینی اعتبارسنجی می‌شوند؛ بنابراین ویرایش نامعتبر هیچ تغییر جزئی ایجاد نمی‌کند.
+- A missing record is represented by `Optional.empty()`.
+- No matching records are represented by an empty `List`.
+- Infrastructure/storage failure is represented by `DataAccessException`.
+- These outcomes must not be conflated.
+
+See:
+- `docs/repository-contracts.md`
+- `docs/layered-architecture.md`
+- `docs/solid-refactoring.md`
+- `docs/use-case-responsibilities.md`
+- `docs/behavior-preservation.md`
+
+## Important domain rules retained
+
+- Usernames are trimmed and unique.
+- Passwords require at least eight characters and are stored as PBKDF2 hashes with random salt.
+- Each user can access only their own lists and tasks.
+- A list can be deleted only when it contains no tasks, including completed tasks.
+- Task title length is 1–80 characters after trimming; duplicate titles are allowed.
+- Task priority is required.
+- A due date is optional and, if supplied, must be today or later.
+- New tasks start as pending.
+- Completed tasks cannot be edited.
+- An edit validates all new values before updating, so invalid edits are atomic.
+- A task cannot be changed to its current status.
+- Task deletion requires confirmation; cancellation leaves the task unchanged.
+- Overdue tasks are pending tasks with a due date before today, sorted by due date and then ID.
+
+## Git
+
+Git history is intentionally not created in this archive. Create the repository and record commits/branches as the separate Git stage of the exam requires.

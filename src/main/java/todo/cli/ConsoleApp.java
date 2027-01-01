@@ -2,6 +2,7 @@ package todo.cli;
 
 import todo.model.*;
 import todo.service.*;
+import todo.repository.DataAccessException;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -34,6 +35,8 @@ public final class ConsoleApp {
                 handle(command.trim());
             } catch (RuleViolation ex) {
                 out.println("خطا: " + ex.getMessage());
+            } catch (DataAccessException ex) {
+                out.println("خطای دسترسی به داده‌ها؛ لطفاً دوباره تلاش کنید.");
             } catch (RuntimeException ex) {
                 out.println("خطای غیرمنتظره رخ داد: " + ex.getMessage());
             }
