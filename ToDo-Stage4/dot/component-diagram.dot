@@ -1,0 +1,32 @@
+digraph G {
+graph [label="Component Diagram — layered components and interfaces", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=LR, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+user [label="User / Operator", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+cli [label="Console UI\n(todo.cli)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+auth [label="AuthService\n(todo.service)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+todo [label="TodoService\n(todo.service)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+contracts [label="Repository contracts\n(todo.repository)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+model [label="Domain model\n(todo.model)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+security [label="PasswordHasher\n(todo.security)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+pbk [label="Pbkdf2PasswordHasher", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+adapters [label="In-memory repository adapters\n(todo.store)", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+db [label="InMemoryDatabase\nMaps in JVM memory", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+main [label="Main\nComposition root", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+user -> cli [label="console I/O"];
+cli -> auth [label="account operations"];
+cli -> todo [label="list/task use cases"];
+auth -> contracts [label="UserRepository + CurrentUserProvider"];
+todo -> contracts [label="TodoListRepository + TaskRepository"];
+auth -> security [label="hash / verify"];
+pbk -> security [label="implements"];
+adapters -> contracts [label="implements"];
+adapters -> db [label="read / write"];
+auth -> model [label="uses entities"];
+todo -> model [label="uses entities / DTOs"];
+main -> adapters [label="creates"];
+main -> auth [label="injects"];
+main -> todo [label="injects"];
+main -> cli [label="starts"];
+main -> pbk [label="creates / injects"];
+}

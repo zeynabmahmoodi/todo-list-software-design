@@ -1,0 +1,19 @@
+@startuml
+title Activity 05 — View Lists and Remaining Counts
+|User|
+:Request own lists;
+|TodoService|
+:Require authenticated user;
+:Find all lists by ownerId;
+if (No lists found?) then (yes)
+  |ConsoleApp|
+  :Display no-lists message;
+else (no)
+  |TodoService|
+  :For each list, fetch its tasks;
+  :Count tasks with PENDING status;
+  |ConsoleApp|
+  :Display list ID, name and remaining count;
+endif
+stop
+@enduml

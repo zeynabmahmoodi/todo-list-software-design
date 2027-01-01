@@ -1,0 +1,27 @@
+digraph G {
+graph [label="Activity 12 — View Overdue Tasks", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+start [label="", shape=circle, width=0.22, fixedsize=true, fillcolor="#111827", color="#111827"];
+request [label="User requests overdue tasks", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+auth [label="Require authenticated user", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+lists [label="Fetch all lists owned by current user", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+tasks [label="Fetch all tasks", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+filter [label="Keep tasks in owned lists, PENDING, with dueDate before today", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+sort [label="Sort by dueDate ascending, then task ID ascending", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+empty [label="Any overdue tasks?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+none [label="Display no-overdue-tasks message", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+display [label="Display task and owning list name", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+end [label="", shape=doublecircle, width=0.25, fixedsize=true, fillcolor="white", color="#111827"];
+start -> request;
+request -> auth;
+auth -> lists;
+lists -> tasks;
+tasks -> filter;
+filter -> sort;
+sort -> empty;
+empty -> none [label="No"];
+none -> end;
+empty -> display [label="Yes"];
+display -> end;
+}

@@ -1,0 +1,32 @@
+@startuml
+title Activity 09 — Edit Task
+|User|
+:Enter task ID;
+|ConsoleApp|
+:Find current task in the authenticated user's lists;
+:Read new values (blank keeps current; '-' removes due date);
+|TodoService|
+:Require authenticated user;
+:Find task and parent list;
+if (Task belongs to current user?) then (yes)
+  if (Task status is PENDING?) then (yes)
+    :Normalize and validate every new value;
+    if (All values valid?) then (yes)
+      :Create updated Task and persist once;
+      |ConsoleApp|
+      :Display edit success;
+    else (no)
+      :Do not update any field;
+      |ConsoleApp|
+      :Display validation error;
+    endif
+  else (no)
+    |ConsoleApp|
+    :Reject editing completed task;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

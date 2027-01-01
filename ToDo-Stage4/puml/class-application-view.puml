@@ -1,0 +1,55 @@
+@startuml
+title Class Diagram — Application Layer
+class Main { + main(args: String[]): void }
+class ConsoleApp {
+  - AuthService auth
+  - TodoService todos
+  + run(): void
+}
+class AuthService {
+  - UserRepository users
+  - PasswordHasher passwordHasher
+  - Long currentUserId
+  + register(String, String): User
+  + login(String, String): void
+  + logout(): void
+  + isLoggedIn(): boolean
+  + requireUserId(): long
+}
+class TodoService {
+  - TodoListRepository lists
+  - TaskRepository tasks
+  - CurrentUserProvider currentUser
+  - Clock clock
+  + createList(String): TodoList
+  + listSummaries(): List<ListSummary>
+  + deleteList(long): void
+  + addTask(...): Task
+  + tasksInList(long): List<Task>
+  + editTask(...): Task
+  + changeStatus(...): Task
+  + deleteTask(long, boolean): boolean
+  + overdueTasks(): List<OverdueTask>
+}
+interface UserRepository
+interface TodoListRepository
+interface TaskRepository
+interface CurrentUserProvider
+interface PasswordHasher
+class Pbkdf2PasswordHasher
+class "java.time.Clock" as Clock <<external>>
+AuthService ..|> CurrentUserProvider
+Pbkdf2PasswordHasher ..|> PasswordHasher
+ConsoleApp --> AuthService
+ConsoleApp --> TodoService
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+TodoService --> TodoListRepository
+TodoService --> TaskRepository
+TodoService --> CurrentUserProvider
+TodoService --> Clock
+Main ..> ConsoleApp
+Main ..> AuthService
+Main ..> TodoService
+Main ..> Pbkdf2PasswordHasher
+@enduml

@@ -1,0 +1,47 @@
+@startuml
+title To Do List — Object Diagram (illustrative valid snapshot)
+object "user1 : User" as user1 {
+  id = 1
+  username = "zeynab"
+  passwordHash = "pbkdf2-sha256$..."
+}
+object "list1 : TodoList" as list1 {
+  id = 101
+  ownerId = 1
+  name = "University"
+}
+object "task1 : Task" as task1 {
+  id = 1001
+  listId = 101
+  title = "Review UML"
+  priority = HIGH
+  dueDate = 2027-01-05
+  status = PENDING
+}
+object "task2 : Task" as task2 {
+  id = 1002
+  listId = 101
+  title = "Read SOLID"
+  priority = MEDIUM
+  dueDate = null
+  status = COMPLETED
+}
+object "user2 : User" as user2 {
+  id = 2
+  username = "ali"
+  passwordHash = "pbkdf2-sha256$..."
+}
+object "list2 : TodoList" as list2 {
+  id = 102
+  ownerId = 2
+  name = "Personal"
+}
+user1 -- list1 : owns
+list1 -- task1 : contains
+list1 -- task2 : contains
+user2 -- list2 : owns
+note bottom
+  Example object state only. The application starts with empty in-memory maps;
+  these values illustrate a valid snapshot after sample operations.
+end note
+@enduml

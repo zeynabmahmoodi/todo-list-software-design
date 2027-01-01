@@ -1,0 +1,19 @@
+@startuml
+title To Do List — Deployment Diagram
+node "User Workstation" as workstation {
+  artifact "Terminal / Console" as terminal
+  node "Java 17 Runtime (JVM)" as jvm {
+    artifact "todo.Main + application classes" as app
+    node "Process Memory" as memory {
+      artifact "InMemoryDatabase\nLinkedHashMap<User>\nLinkedHashMap<TodoList>\nLinkedHashMap<Task>" as state
+    }
+  }
+}
+terminal --> app : stdin / stdout
+app --> state : in-process object access
+note right of jvm
+  Single-process console application.
+  No network service, remote node,
+  or external DB is used.
+end note
+@enduml

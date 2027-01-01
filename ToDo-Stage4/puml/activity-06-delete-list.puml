@@ -1,0 +1,26 @@
+@startuml
+title Activity 06 — Delete List
+|User|
+:Enter list ID;
+|ConsoleApp|
+:Read list ID;
+|TodoService|
+:Require authenticated user;
+:Find list by ID;
+if (List exists and belongs to user?) then (yes)
+  :Fetch tasks in the list;
+  if (List has zero tasks?) then (yes)
+    :Delete list through TodoListRepository;
+    |ConsoleApp|
+    :Display deletion success;
+  else (no)
+    :Reject deletion (any task blocks deletion);
+    |ConsoleApp|
+    :Display reason for rejection;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

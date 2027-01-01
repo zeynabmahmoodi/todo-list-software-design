@@ -1,0 +1,19 @@
+@startuml
+title Activity 12 — View Overdue Tasks
+|User|
+:Request overdue tasks;
+|TodoService|
+:Require authenticated user;
+:Fetch lists owned by current user;
+:Fetch all tasks;
+:Keep tasks in owned lists with PENDING status and dueDate before today;
+:Sort by dueDate ascending, then task ID ascending;
+if (Any overdue tasks?) then (yes)
+  |ConsoleApp|
+  :Display task details and list name;
+else (no)
+  |ConsoleApp|
+  :Display no-overdue-tasks message;
+endif
+stop
+@enduml

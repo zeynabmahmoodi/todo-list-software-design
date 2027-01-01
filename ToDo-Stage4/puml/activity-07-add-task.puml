@@ -1,0 +1,27 @@
+@startuml
+title Activity 07 — Add Task
+|User|
+:Enter list ID, title, priority and optional due date;
+|ConsoleApp|
+:Parse inputs;
+|TodoService|
+:Require authenticated user;
+:Find list and verify ownership;
+if (List owned by current user?) then (yes)
+  :Trim title and validate length 1..80;
+  :Validate priority;
+  if (Due date absent or valid and >= today?) then (yes)
+    :Save task with PENDING status;
+    |ConsoleApp|
+    :Display new task ID;
+  else (no)
+    :Raise validation RuleViolation;
+    |ConsoleApp|
+    :Display validation error;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

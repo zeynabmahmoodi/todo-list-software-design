@@ -1,0 +1,24 @@
+@startuml
+title Activity 11 — Delete Task
+|User|
+:Enter task ID;
+|ConsoleApp|
+:Ask for deletion confirmation;
+|TodoService|
+:Require authenticated user and verify task ownership;
+if (Task exists and belongs to current user?) then (yes)
+  if (User confirms?) then (yes)
+    :Delete task through TaskRepository;
+    |ConsoleApp|
+    :Display deletion success;
+  else (no)
+    :Return false without deleting;
+    |ConsoleApp|
+    :Display cancellation; task remains;
+  endif
+else (no)
+  |ConsoleApp|
+  :Display Not Found;
+endif
+stop
+@enduml

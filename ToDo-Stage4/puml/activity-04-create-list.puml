@@ -1,0 +1,27 @@
+@startuml
+title Activity 04 — Create List
+|User|
+:Enter list name;
+|ConsoleApp|
+:Read list name;
+|TodoService|
+:Require authenticated user;
+:Trim list name;
+if (Length between 1 and 40?) then (yes)
+  :Check name uniqueness for current owner;
+  if (Name already exists?) then (yes)
+    :Raise duplicate-name RuleViolation;
+    |ConsoleApp|
+    :Display error;
+  else (no)
+    :Save list through TodoListRepository;
+    |ConsoleApp|
+    :Display list-created message;
+  endif
+else (no)
+  :Raise validation RuleViolation;
+  |ConsoleApp|
+  :Display error;
+endif
+stop
+@enduml

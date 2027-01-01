@@ -1,0 +1,30 @@
+digraph G {
+graph [label="Activity 06 — Delete List", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+start [label="", shape=circle, width=0.22, fixedsize=true, fillcolor="#111827", color="#111827"];
+input [label="Enter list ID", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+auth [label="Require authenticated user", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+find [label="Find list by ID", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+found [label="List exists and belongs to user?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+notfound [label="Display 'Not found'", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+tasks [label="Fetch tasks in list", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+empty [label="List has zero tasks?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+reject [label="Reject deletion: list is not empty", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+delete [label="Delete list", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+success [label="Display deletion success", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+end [label="", shape=doublecircle, width=0.25, fixedsize=true, fillcolor="white", color="#111827"];
+start -> input;
+input -> auth;
+auth -> find;
+find -> found;
+found -> notfound [label="No"];
+notfound -> end;
+found -> tasks [label="Yes"];
+tasks -> empty;
+empty -> reject [label="No — any task blocks"];
+reject -> end;
+empty -> delete [label="Yes"];
+delete -> success;
+success -> end;
+}

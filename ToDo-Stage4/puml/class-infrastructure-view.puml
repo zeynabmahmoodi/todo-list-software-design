@@ -1,0 +1,43 @@
+@startuml
+title Class Diagram — Repository Contracts and Adapters
+interface UserRepository {
+  + findByUsername(String): Optional<User>
+  + findById(long): Optional<User>
+  + saveNew(String, String): User
+}
+interface TodoListRepository {
+  + saveNew(long, String): TodoList
+  + findById(long): Optional<TodoList>
+  + findAllByOwnerId(long): List<TodoList>
+  + existsByOwnerIdAndName(long, String): boolean
+  + deleteById(long): void
+}
+interface TaskRepository {
+  + saveNew(...): Task
+  + findById(long): Optional<Task>
+  + findAllByListId(long): List<Task>
+  + findAll(): List<Task>
+  + update(Task): void
+  + deleteById(long): void
+}
+class InMemoryUserRepository
+class InMemoryTodoListRepository
+class InMemoryTaskRepository
+class InMemoryDatabase
+class InMemoryRepositories {
+  + UserRepository users
+  + TodoListRepository lists
+  + TaskRepository tasks
+  + create(): InMemoryRepositories
+}
+InMemoryUserRepository ..|> UserRepository
+InMemoryTodoListRepository ..|> TodoListRepository
+InMemoryTaskRepository ..|> TaskRepository
+InMemoryUserRepository --> InMemoryDatabase
+InMemoryTodoListRepository --> InMemoryDatabase
+InMemoryTaskRepository --> InMemoryDatabase
+InMemoryRepositories ..> InMemoryDatabase : creates shared instance
+InMemoryRepositories o-- UserRepository
+InMemoryRepositories o-- TodoListRepository
+InMemoryRepositories o-- TaskRepository
+@enduml

@@ -1,0 +1,30 @@
+digraph G {
+graph [label="Activity 04 — Create List", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+start [label="", shape=circle, width=0.22, fixedsize=true, fillcolor="#111827", color="#111827"];
+input [label="Enter list name", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+auth [label="Require authenticated user", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+trim [label="Trim list name", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+valid [label="Length is 1..40?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+invalid [label="Show validation error", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+exists [label="Check same name for this owner", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+duplicate [label="Name already exists?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+dupError [label="Show duplicate-name error", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+save [label="Save list with ownerId", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+success [label="Display list-created message", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+end [label="", shape=doublecircle, width=0.25, fixedsize=true, fillcolor="white", color="#111827"];
+start -> input;
+input -> auth;
+auth -> trim;
+trim -> valid;
+valid -> invalid [label="No"];
+invalid -> end;
+valid -> exists [label="Yes"];
+exists -> duplicate;
+duplicate -> dupError [label="Yes"];
+dupError -> end;
+duplicate -> save [label="No"];
+save -> success;
+success -> end;
+}

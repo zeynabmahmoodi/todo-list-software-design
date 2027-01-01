@@ -1,0 +1,27 @@
+@startuml
+title Activity 01 — Register Account
+|Guest|
+:Enter username and password;
+|ConsoleApp|
+:Read registration inputs;
+|AuthService|
+:Trim username and validate required fields;
+if (Username non-empty and password length >= 8?) then (yes)
+  :Find username in UserRepository;
+  if (Username already exists?) then (yes)
+    :Raise duplicate-username RuleViolation;
+    |ConsoleApp|
+    :Display duplicate-name error;
+  else (no)
+    :Hash password using PBKDF2;
+    :Save new user through UserRepository;
+    |ConsoleApp|
+    :Display registration success;
+  endif
+else (no)
+  :Raise validation RuleViolation;
+  |ConsoleApp|
+  :Display validation error;
+endif
+stop
+@enduml

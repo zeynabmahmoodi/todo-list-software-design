@@ -1,0 +1,25 @@
+digraph G {
+graph [label="Activity 05 — View Lists and Remaining Counts", labelloc="t", fontsize=20, fontname="Noto Sans", rankdir=TB, nodesep=0.35, ranksep=0.48, pad=0.25, bgcolor="white"];
+node [fontname="Noto Sans", fontsize=10, style="filled", color="#475569", penwidth=1.2, fillcolor="#EFF6FF", margin="0.12,0.08"];
+edge [fontname="Noto Sans", fontsize=9, color="#475569", arrowsize=0.75, penwidth=1.1];
+start [label="", shape=circle, width=0.22, fixedsize=true, fillcolor="#111827", color="#111827"];
+request [label="User requests own lists", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+auth [label="Require authenticated user", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+fetch [label="Find all lists by ownerId", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+empty [label="Any lists found?", shape=diamond, fillcolor="#FEF3C7", width=1.7, height=0.9];
+none [label="Display no-lists message", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+loop [label="For each owned list: fetch its tasks", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+count [label="Count tasks with PENDING status", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+display [label="Display list ID, name and remaining count", shape=box, style="rounded,filled", fillcolor="#EFF6FF"];
+end [label="", shape=doublecircle, width=0.25, fixedsize=true, fillcolor="white", color="#111827"];
+start -> request;
+request -> auth;
+auth -> fetch;
+fetch -> empty;
+empty -> none [label="No"];
+none -> end;
+empty -> loop [label="Yes"];
+loop -> count;
+count -> display;
+display -> end;
+}
