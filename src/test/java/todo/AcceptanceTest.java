@@ -2,7 +2,9 @@ package todo;
 
 import todo.model.*;
 import todo.service.*;
-import todo.store.InMemoryDatabase;
+import todo.store.InMemoryRepositories;
+import todo.repository.*;
+import todo.security.Pbkdf2PasswordHasher;
 import java.time.*;
 import java.util.List;
 
@@ -19,10 +21,10 @@ public final class AcceptanceTest {
     }
     public static void main(String[] args) {
         Clock clock = Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC);
-        InMemoryDatabase db = new InMemoryDatabase();
-        PasswordHasher hasher = new PasswordHasher();
-        AuthService auth = new AuthService(db, hasher);
-        TodoService service = new TodoService(db, auth, clock);
+        InMemoryRepositories repositories = InMemoryRepositories.create();
+        Pbkdf2PasswordHasher hasher = new Pbkdf2PasswordHasher();
+        AuthService auth = new AuthService(repositories.users(), hasher);
+        TodoService service = new TodoService(repositories.lists(), repositories.tasks(), auth, clock);
 
         // US 1: registration, trimming, uniqueness, minimum password length and hashing.
         rejects(() -> auth.register("  ", "password123"), "blank username");
@@ -89,9 +91,9 @@ public final class AcceptanceTest {
         Task later = service.addTask(dates.id(), "later overdue", Priority.MEDIUM, LocalDate.now(clock).plusDays(1));
         Task completed = service.addTask(dates.id(), "completed", Priority.LOW, LocalDate.now(clock));
         Task noDeadline = service.addTask(dates.id(), "no deadline", Priority.LOW, null);
-        db.replaceTask(late1.withDetails(late1.title(), late1.priority(), LocalDate.now(clock).minusDays(2)));
-        db.replaceTask(late2.withDetails(late2.title(), late2.priority(), LocalDate.now(clock).minusDays(2)));
-        db.replaceTask(later.withDetails(later.title(), later.priority(), LocalDate.now(clock).minusDays(1)));
+        repositories.tasks().update(late1.withDetails(late1.title(), late1.priority(), LocalDate.now(clock).minusDays(2)));
+        repositories.tasks().update(late2.withDetails(late2.title(), late2.priority(), LocalDate.now(clock).minusDays(2)));
+        repositories.tasks().update(later.withDetails(later.title(), later.priority(), LocalDate.now(clock).minusDays(1)));
         service.changeStatus(completed.id(), TaskStatus.COMPLETED);
         List<OverdueTask> overdue = service.overdueTasks();
         check(overdue.size() == 3, "overdue filters completed and no-deadline tasks");
@@ -111,6 +113,31 @@ public final class AcceptanceTest {
         check(service.listSummaries().isEmpty(), "user sees only own lists");
         rejects(() -> service.tasksInList(foreignListId), "foreign list hidden as not found");
         rejects(() -> service.deleteTask(foreignTaskId, true), "foreign task hidden as not found");
+
+        // Repository contract: absence is an empty Optional, not an infrastructure error.
+        check(repositories.users().findById(999_999L).isEmpty(), "missing user is Optional.empty");
+        check(repositories.lists().findAllByOwnerId(999_999L).isEmpty(), "no lists is an empty result");
+
+        // Infrastructure errors remain distinguishable and are not converted to not-found.
+        UserRepository failingUserRepository = new UserRepository() {
+            @Override public java.util.Optional<User> findByUsername(String username) {
+                throw new DataAccessException("simulated storage outage");
+            }
+            @Override public java.util.Optional<User> findById(long userId) {
+                throw new DataAccessException("simulated storage outage");
+            }
+            @Override public User saveNew(String username, String passwordHash) {
+                throw new DataAccessException("simulated storage outage");
+            }
+        };
+        AuthService failingAuth = new AuthService(failingUserRepository, new Pbkdf2PasswordHasher());
+        boolean storageErrorPropagated = false;
+        try {
+            failingAuth.login("nobody", "password123");
+        } catch (DataAccessException expected) {
+            storageErrorPropagated = true;
+        }
+        check(storageErrorPropagated, "data access failure is distinct from not found");
 
         System.out.println("PASS " + checks + " acceptance checks");
     }
